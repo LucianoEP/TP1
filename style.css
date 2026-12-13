@@ -93,6 +93,7 @@ h1 {
 /* ---------- Botones de lápiz ---------- */
 .sketch-btn {
   cursor: pointer;
+  text-decoration: none;
   background: #fffdf9;
   border: 2px solid var(--charcoal);
   font-family: 'Patrick Hand', cursive;
@@ -161,7 +162,8 @@ h1 {
 }
 
 /* ---------- Lupa de pistas ---------- */
-.hotspot {
+.pista summary {
+  list-style: none;
   position: absolute;
   width: 50px;
   height: 50px;
@@ -177,7 +179,7 @@ h1 {
   z-index: 10;
   animation: pulseMarker 0.8s infinite alternate ease-in-out;
 }
-.hotspot.vista {
+.pista.vista summary {
   border-color: var(--accent-green);
   background: rgba(255, 253, 249, 0.75);
   animation: none;
@@ -308,6 +310,7 @@ h1 {
 }
 
 .choice-btn {
+  text-decoration: none;
   background: #fffdf9;
   border: 2px solid var(--charcoal);
   border-radius: 6px 12px 5px 10px;
@@ -606,7 +609,8 @@ h1 {
   .portada-hoja p { font-size: 1.02rem; margin-bottom: 6px; }
   .portada-sub, .portada-nota { display: none; }
   .btn-grande { font-size: 1.15rem; padding: 6px 16px; }
-  .hotspot { width: 42px; height: 42px; margin: -21px 0 0 -21px; font-size: 1.2rem; }
+  .pista summary { width: 42px; height: 42px; margin: -21px 0 0 -21px; font-size: 1.2rem; }
+  .pista p { font-size: 1rem; padding: 6px 10px; left: 8px; right: 8px; bottom: 8px; }
   .video-bar { padding: 8px 12px; gap: 8px; }
   .video-badge { font-size: 0.95rem; }
   .story-section { padding: 16px 16px 20px; }
@@ -618,7 +622,7 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hotspot { animation: none; }
+  .pista summary { animation: none; }
   .toast { animation: none; }
 }
 
@@ -929,3 +933,49 @@ h1 {
   .portada-sub { font-size: 1.4rem !important; }
   .btn-grande { font-size: 1.1rem; padding: 4px 16px; min-height: 40px; }
 }
+
+/* ==========================================================
+   Nodos escritos en HTML: cada <section> se muestra con :target
+   ========================================================== */
+.nodo { display: none; scroll-margin-top: 160px; }
+.nodo:target { display: block; }
+.notebook:has(.nodo:target) .portada-seccion { display: none; }
+
+/* Títulos de los nodos (h2) y de las decisiones (h3) con el estilo de la libreta */
+.status-row h2 { font: inherit; margin: 0; color: inherit; }
+h3.options-title { font-weight: normal; margin: 0 0 8px; }
+
+/* Lupa de pistas: <details> nativo; al abrirse muestra la nota abajo de la escena */
+.pista summary::-webkit-details-marker { display: none; }
+.pista[open] summary { z-index: 12; }   /* la lupa queda arriba de la nota para poder cerrarla */
+.pista summary::marker { content: ""; }
+.pista p {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 11;
+  margin: 0;
+  background: #fff3b0;
+  border: 2px solid var(--charcoal);
+  border-radius: 6px 12px 5px 10px;
+  box-shadow: 4px 5px 0 var(--charcoal);
+  padding: 8px 14px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  animation: notaIn 0.25s ease-out;
+}
+.pista p b { color: var(--accent-red); }
+@keyframes notaIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ventanas del mapa y de las pistas: atributo popover del HTML */
+.modal-sheet[popover] { margin: auto; color: var(--charcoal); }
+.modal-sheet[popover]::backdrop { background: rgba(18, 15, 14, 0.85); }
+.map-grid { list-style: none; padding: 0; }
+
+/* Sin JavaScript la historia se recorre igual; solo se ocultan los controles de sonido */
+html:not(.js) .video-bar,
+html:not(.js) .solo-js { display: none; }
