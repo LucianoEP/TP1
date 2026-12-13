@@ -1,0 +1,981 @@
+/* ==========================================================
+   ¿Dónde está Toby? — hoja de estilos
+   Estética de libreta: papel, lápiz, cinta y marcador rojo.
+   ========================================================== */
+
+:root {
+  --paper: #fbf6ec;
+  --charcoal: #23201e;
+  --pencil-dark: #3a3431;
+  --accent-red: #c0392b;
+  --accent-green: #2d6a4f;
+  --accent-blue: #2c5282;
+  --accent-gold: #d97706;
+  --tape: #e2cca1;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  background: #181514;
+  background-image:
+    radial-gradient(circle at 50% 50%, #292420 0%, #0f0d0c 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px);
+  color: var(--charcoal);
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+button { user-select: none; -webkit-user-select: none; }
+
+:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+/* ---------- Encabezado ---------- */
+header {
+  width: 100%;
+  max-width: 920px;
+  background: var(--paper);
+  padding: 14px 26px;
+  border: 3px solid var(--charcoal);
+  border-radius: 8px 18px 6px 14px;
+  box-shadow: 5px 6px 0px var(--charcoal);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 40px;
+  width: 110px;
+  height: 25px;
+  background: var(--tape);
+  transform: rotate(-2.5deg);
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+}
+
+h1 {
+  font-family: 'Caveat', cursive;
+  font-size: 2.3rem;
+  letter-spacing: 0.5px;
+  color: var(--charcoal);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Botones de lápiz ---------- */
+.sketch-btn {
+  cursor: pointer;
+  text-decoration: none;
+  background: #fffdf9;
+  border: 2px solid var(--charcoal);
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.15rem;
+  padding: 6px 15px;
+  min-height: 44px;
+  color: var(--charcoal);
+  box-shadow: 2px 3px 0px var(--charcoal);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  border-radius: 6px 12px 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sketch-btn:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 4px 5px 0px var(--accent-red);
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+.btn-chico { min-height: 36px; padding: 3px 12px; font-size: 1.05rem; }
+.btn-grande { font-size: 1.45rem; padding: 10px 26px; }
+
+/* ---------- Libreta ---------- */
+.notebook {
+  width: 100%;
+  max-width: 920px;
+  background: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 80% 20%, rgba(58, 52, 49, 0.04) 0%, transparent 60%),
+    linear-gradient(to right, rgba(160, 140, 115, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(160, 140, 115, 0.1) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
+  border: 3px solid var(--charcoal);
+  border-radius: 8px 20px 10px 16px;
+  box-shadow: 7px 9px 0px var(--charcoal), var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El escenario mantiene la proporción de los dibujos (800 × 450):
+   así la lupa queda siempre sobre el objeto, en cualquier pantalla. */
+.stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: #faf4e5;
+  border-bottom: 3px dashed var(--pencil-dark);
+  overflow: hidden;
+}
+
+.art-area,
+.video-area {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Lupa de pistas ---------- */
+.pista summary {
+  list-style: none;
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;       /* top/left marcan el centro de la lupa */
+  border: 3px dashed var(--accent-red);
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.55);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  z-index: 10;
+  animation: pulseMarker 0.8s infinite alternate ease-in-out;
+}
+.pista.vista summary {
+  border-color: var(--accent-green);
+  background: rgba(255, 253, 249, 0.75);
+  animation: none;
+}
+@keyframes pulseMarker {
+  0% { transform: scale(1) rotate(-8deg); }
+  100% { transform: scale(1.15) rotate(10deg); }
+}
+
+/* ---------- Portada ---------- */
+.portada {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 30% 35%, rgba(221, 161, 94, 0.35), transparent 55%),
+    radial-gradient(circle at 75% 70%, rgba(45, 106, 79, 0.25), transparent 55%),
+    #f3e9d6;
+}
+.portada-hoja {
+  background: var(--paper);
+  border: 3px solid var(--charcoal);
+  border-radius: 8px 18px 8px 14px;
+  box-shadow: 6px 7px 0 var(--charcoal);
+  padding: 18px 28px 16px;
+  max-width: 560px;
+  text-align: center;
+  transform: rotate(-1deg);
+}
+.portada-hoja h2 {
+  font-family: 'Caveat', cursive;
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.portada-hoja p { font-size: 1.25rem; line-height: 1.35; margin-bottom: 12px; }
+.portada-sub {
+  font-family: 'Caveat', cursive;
+  color: var(--accent-red);
+  font-size: 1.4rem !important;
+  margin-bottom: 0 !important;
+}
+.portada-nota { font-size: 1.05rem !important; color: var(--pencil-dark); margin: 10px 0 0 !important; }
+
+/* ---------- Barra de las piezas audiovisuales ---------- */
+.video-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 3px dashed var(--pencil-dark);
+  background: rgba(255, 253, 249, 0.85);
+}
+.video-badge {
+  background: #fff;
+  border: 2px solid var(--charcoal);
+  padding: 3px 12px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: var(--accent-red);
+  box-shadow: 2px 2px 0px var(--charcoal);
+}
+.video-controles {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.timeline-track {
+  flex: 1;
+  height: 10px;
+  background: #e4d7c0;
+  border: 1.5px solid var(--charcoal);
+  position: relative;
+  overflow: hidden;
+}
+.timeline-progress {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-red);
+  transition: width 0.05s linear;
+}
+.timer { font-size: 1.1rem; color: var(--pencil-dark); white-space: nowrap; }
+
+/* Pausa real: se detienen todas las animaciones de la pieza */
+.video-area.pausado * { animation-play-state: paused !important; }
+
+/* ---------- Texto de la historia ---------- */
+.story-section { padding: 24px 32px 28px; }
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 2px dashed rgba(58, 52, 49, 0.35);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.5rem;
+  color: var(--accent-red);
+}
+
+.story-text {
+  font-size: 1.45rem;
+  line-height: 1.45;
+  color: var(--charcoal);
+  margin-bottom: 22px;
+  min-height: 60px;
+}
+
+.options-title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.55rem;
+  color: var(--pencil-dark);
+  margin-bottom: 8px;
+}
+
+.choices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.choice-btn {
+  text-decoration: none;
+  background: #fffdf9;
+  border: 2px solid var(--charcoal);
+  border-radius: 6px 12px 5px 10px;
+  padding: 12px 18px;
+  min-height: 52px;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.35rem;
+  color: var(--charcoal);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 3px 3px 0px var(--charcoal);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.choice-btn:hover {
+  background: var(--paper);
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0px var(--accent-red);
+}
+
+/* ---------- Aviso de pista anotada ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) rotate(-1deg);
+  z-index: 90;
+  max-width: min(560px, calc(100vw - 32px));
+  background: #fff3b0;
+  border: 2px solid var(--charcoal);
+  border-radius: 6px 12px 5px 10px;
+  box-shadow: 4px 5px 0 var(--charcoal);
+  padding: 10px 16px;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  animation: toastIn 0.25s ease-out;
+}
+.toast b { color: var(--accent-red); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 12px) rotate(-1deg); }
+  to { opacity: 1; transform: translateX(-50%) rotate(-1deg); }
+}
+
+/* ---------- Ventanas (mapa y pistas) ---------- */
+.modal-overlay {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 15, 14, 0.85);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-sheet {
+  background: var(--paper);
+  border: 3px solid var(--charcoal);
+  border-radius: 8px 18px 8px 14px;
+  max-width: 700px;
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 26px;
+  box-shadow: 8px 10px 0px #000;
+}
+
+.modal-sheet h2 {
+  font-family: 'Caveat', cursive;
+  font-size: 2.25rem;
+  margin-bottom: 10px;
+}
+
+.modal-texto { font-size: 1.25rem; }
+
+.map-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.node-pill {
+  border: 2px solid var(--charcoal);
+  background: #faf4e8;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 1.15rem;
+}
+.node-pill.current {
+  background: var(--accent-red);
+  color: #fff;
+  border-color: var(--accent-red);
+}
+.node-pill.visited {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  font-weight: bold;
+}
+
+.clues-list {
+  margin: 16px 0 16px 24px;
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   Animaciones de las viñetas y de las piezas audiovisuales
+   (los ejes de giro están en coordenadas de cada dibujo)
+   ========================================================== */
+
+/* Nodo 1: cortina, reloj y protagonista */
+.curtain-sway {
+  transform-origin: top left;
+  animation: curtainBreeze 2.5s ease-in-out infinite alternate;
+}
+@keyframes curtainBreeze {
+  0% { transform: skewX(0deg); }
+  100% { transform: skewX(-4deg); }
+}
+.segundero {
+  transform-origin: 0 0;
+  animation: segundero 60s steps(60) infinite;
+}
+@keyframes segundero { to { transform: rotate(360deg); } }
+
+.hero-house-anim {
+  animation: heroHouseIdle 2.5s ease-in-out infinite alternate;
+}
+@keyframes heroHouseIdle {
+  0% { transform: translate(380px, 205px); }
+  100% { transform: translate(380px, 201px); }
+}
+
+/* Nodo 3: la vecina barre la vereda */
+.escoba {
+  transform-origin: 12px 22px;
+  animation: barrer 0.9s ease-in-out infinite alternate;
+}
+@keyframes barrer {
+  0% { transform: rotate(-14deg); }
+  100% { transform: rotate(12deg); }
+}
+
+/* Nodo 5: vecinos conversando */
+.charla-a { animation: charla 2.4s ease-in-out infinite; }
+.charla-b { animation: charla 2.4s ease-in-out infinite 1.2s; opacity: 0; }
+@keyframes charla {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Plantas y pasto movidos por la brisa */
+.breeze-leaf {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: softBreeze 2.5s ease-in-out infinite alternate;
+}
+.breeze-leaf.lento { animation-duration: 3.4s; }
+@keyframes softBreeze {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(4deg); }
+}
+
+/* Arbustos que se sacuden */
+.arbusto-mueve {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sacudon 1.6s ease-in-out infinite;
+}
+@keyframes sacudon {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(-2.5deg); }
+  86% { transform: rotate(2.5deg); }
+  94% { transform: rotate(-1deg); }
+}
+
+/* Nodo 5: agua de la fuente */
+.water-spray {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: waterSprayAnim 1.25s ease-in-out infinite alternate;
+}
+@keyframes waterSprayAnim {
+  0% { transform: scaleY(0.9); }
+  100% { transform: scaleY(1.12); }
+}
+
+/* Nodo 7: notas del silbido */
+.notas { animation: notasSuben 2.5s ease-out infinite; }
+.notas.n2 { animation-delay: 1.25s; }
+@keyframes notasSuben {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(28px, -48px); opacity: 0; }
+}
+
+/* Nodo 8 (pieza 2): el arbusto se sacude y aparece el «¡GUAU!» cuando suenan los ladridos */
+.arbusto-ladra {
+  transform-origin: 610px 360px;
+  animation: arbustoLadra 5s ease-in-out infinite;
+}
+@keyframes arbustoLadra {
+  0%, 30%, 52%, 100% { transform: rotate(0deg); }
+  33% { transform: rotate(-2deg); }
+  37% { transform: rotate(2deg); }
+  40% { transform: rotate(-2deg); }
+  44% { transform: rotate(1.5deg); }
+  48% { transform: rotate(-1deg); }
+}
+.guau-burbuja {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: guauPop 5s ease-out infinite;
+}
+@keyframes guauPop {
+  0%, 30% { opacity: 0; transform: scale(0.6); }
+  33% { opacity: 1; transform: scale(1.08); }
+  36%, 50% { opacity: 1; transform: scale(1); }
+  56%, 100% { opacity: 0; transform: scale(0.9); }
+}
+
+/* Nodo 9: ecos de los ladridos */
+.eco { animation: ecoPulso 1.25s ease-out infinite; }
+.eco.e2 { animation-delay: 0.4s; }
+@keyframes ecoPulso {
+  0% { opacity: 0.9; }
+  100% { opacity: 0.1; }
+}
+
+/* Nodo 9: el corredor */
+.runner-body { animation: runBobbingClean 0.35s ease-in-out infinite alternate; }
+@keyframes runBobbingClean {
+  0% { transform: translate(360px, 220px) rotate(-4deg); }
+  100% { transform: translate(360px, 212px) rotate(-7deg); }
+}
+
+/* Nodo 10: ondas del gemido detrás del árbol */
+.onda { animation: ondaSale 2s ease-out infinite; }
+.onda.o2 { animation-delay: 0.65s; }
+.onda.o3 { animation-delay: 1.3s; }
+@keyframes ondaSale {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Nodo 11 (pieza 3): Toby salta a los brazos y mueve la cola */
+.toby-leap-smooth { animation: tobyJoyHop 0.625s ease-in-out infinite alternate; }
+@keyframes tobyJoyHop {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-42px); }
+}
+.toby-tail-fluid {
+  transform-origin: 430px 235px;
+  animation: tailSwing 0.25s ease-in-out infinite alternate;
+}
+@keyframes tailSwing {
+  0% { transform: rotate(-30deg); }
+  100% { transform: rotate(35deg); }
+}
+
+/* Nodo 12: cola de Toby con giro en el anca */
+.toby-tail-wag-clean {
+  transform-origin: 15px 45px;
+  animation: wagTailNatural 0.3s ease-in-out infinite alternate;
+}
+@keyframes wagTailNatural {
+  0% { transform: rotate(-22deg); }
+  100% { transform: rotate(26deg); }
+}
+
+/* Corazones (nodos 11 y 12) */
+.hearts-floating { animation: heartsFly 2.5s ease-in-out infinite; }
+@keyframes heartsFly {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  50% { transform: translate(12px, -28px) scale(1.15); opacity: 1; }
+  100% { transform: translate(20px, -55px) scale(0.9); opacity: 0; }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  header { padding: 12px 14px; }
+  h1 { font-size: 1.9rem; }
+  .top-controls { width: 100%; }
+  .top-controls .sketch-btn { flex: 1 1 auto; font-size: 1.02rem; padding: 6px 10px; }
+  .portada-hoja { padding: 10px 14px; }
+  .portada-hoja h2 { font-size: 2.1rem; margin-bottom: 4px; }
+  .portada-hoja p { font-size: 1.02rem; margin-bottom: 6px; }
+  .portada-sub, .portada-nota { display: none; }
+  .btn-grande { font-size: 1.15rem; padding: 6px 16px; }
+  .pista summary { width: 42px; height: 42px; margin: -21px 0 0 -21px; font-size: 1.2rem; }
+  .pista p { font-size: 1rem; padding: 6px 10px; left: 8px; right: 8px; bottom: 8px; }
+  .video-bar { padding: 8px 12px; gap: 8px; }
+  .video-badge { font-size: 0.95rem; }
+  .story-section { padding: 16px 16px 20px; }
+  .status-row { font-size: 1.3rem; }
+  .story-text { font-size: 1.22rem; margin-bottom: 16px; }
+  .choices-grid { grid-template-columns: 1fr; }
+  .choice-btn { font-size: 1.2rem; }
+  .modal-sheet { padding: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pista summary { animation: none; }
+  .toast { animation: none; }
+}
+
+/* Títulos dentro de las viñetas: un contorno color papel los separa del fondo */
+.scene-svg text.cartel {
+  paint-order: stroke;
+  stroke: #fbf6ec;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+/* ---------- Créditos ---------- */
+.creditos {
+  width: 100%;
+  max-width: 920px;
+  margin-top: 18px;
+  text-align: center;
+  color: #d8cdb8;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.creditos b { color: #fbf6ec; }
+
+/* ==========================================================
+   Pasada de diseño: portada tipo cartel y animaciones nuevas
+   ========================================================== */
+
+/* Portada: cartel de «Se busca» con chinche */
+.portada-hoja { position: relative; }
+.portada-hoja::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a7a, var(--accent-red) 60%);
+  border: 2px solid var(--charcoal);
+}
+.portada-sub {
+  font-size: 2rem !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.portada-toby {
+  display: block;
+  width: 96px;
+  height: 90px;
+  margin: 4px auto 2px;
+  transform-origin: 50% 90%;
+  animation: tobyCabecea 2.4s ease-in-out infinite alternate;
+}
+@keyframes tobyCabecea {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+@media (max-width: 860px) {
+  .portada-toby { width: 62px; height: 58px; }
+  .portada-hoja h2 { font-size: 2.4rem; }
+  .portada-hoja p { font-size: 1.08rem; }
+}
+@media (max-width: 640px) {
+  .portada-toby { display: none; }
+}
+
+/* Cielo: nubes que van y vienen, pájaros que cruzan */
+.nube { animation: nubeDeriva ease-in-out infinite alternate; }
+@keyframes nubeDeriva {
+  from { transform: translateX(-28px); }
+  to { transform: translateX(28px); }
+}
+.vuelo { animation: vuelo linear infinite both; }
+@keyframes vuelo {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(920px); }
+}
+.aleteo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aleteo 0.45s ease-in-out infinite alternate;
+}
+.aleteo.a2 { animation-delay: 0.22s; }
+@keyframes aleteo {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.5); }
+}
+
+/* Hojas que caen */
+.hoja-cae {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hojaCae linear infinite both;
+}
+@keyframes hojaCae {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(22px, 115px) rotate(160deg); }
+  85% { opacity: 1; }
+  100% { transform: translate(-46px, 230px) rotate(320deg); opacity: 0; }
+}
+
+/* Nodo 1: polvo en la luz de la puerta y globo que aparece */
+.polvo { animation: polvo 4s ease-in-out infinite; }
+.polvo.p2 { animation-delay: -1.4s; }
+.polvo.p3 { animation-delay: -2.7s; }
+@keyframes polvo {
+  0% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translate(16px, -44px); opacity: 0; }
+}
+.burbuja-pop {
+  transform-box: fill-box;
+  transform-origin: 25% 100%;
+  animation: burbujaPop 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) 0.5s both;
+}
+.burbuja-pop.desde-izq { transform-origin: 0% 100%; }
+@keyframes burbujaPop {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Nodo 2: mariposa */
+.mariposa { animation: mariposa 8s ease-in-out infinite; }
+@keyframes mariposa {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(60px, -30px); }
+  50% { transform: translate(120px, 8px); }
+  75% { transform: translate(50px, 28px); }
+}
+.ala {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: ala 0.18s ease-in-out infinite alternate;
+}
+.ala.a2 { transform-origin: left center; }
+@keyframes ala {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.25); }
+}
+
+/* Nodo 4: las huellas aparecen una tras otra, como si las siguieras */
+.huella-seq { opacity: 0; animation: huellaSeq 4.5s ease-in-out infinite; }
+@keyframes huellaSeq {
+  0% { opacity: 0; }
+  8%, 70% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+
+/* Nodo 5: gotas de la fuente y palomas */
+.gota { animation: gotaIzq 1.25s ease-in infinite; }
+.gota.der { animation-name: gotaDer; }
+.gota.g2 { animation-delay: 0.62s; }
+@keyframes gotaIzq {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(-24px, -10px); }
+  100% { transform: translate(-50px, 64px); opacity: 0; }
+}
+@keyframes gotaDer {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(24px, -10px); }
+  100% { transform: translate(50px, 64px); opacity: 0; }
+}
+.picotea {
+  transform-origin: 6px -4px;
+  animation: picotea 1.4s ease-in-out infinite;
+}
+.picotea.p2 { animation-delay: 0.6s; }
+@keyframes picotea {
+  0%, 60%, 80%, 100% { transform: rotate(0deg); }
+  70%, 90% { transform: rotate(38deg); }
+}
+
+/* Nodo 6: la señora señala */
+.senala {
+  transform-origin: 12px 65px;
+  animation: senala 1.6s ease-in-out infinite alternate;
+}
+@keyframes senala {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Nodo 7: rayos de luz entre los árboles */
+.rayo { animation: rayo 3s ease-in-out infinite; }
+.rayo.r2 { animation-delay: -1.5s; }
+@keyframes rayo {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Nodo 9: el fondo y los bancos pasan, las piernas alternan */
+.fondo-pasa { animation: pasa 7s linear infinite; }
+.frente-pasa { animation: pasa 2.6s linear infinite; }
+@keyframes pasa {
+  from { transform: translateX(0); }
+  to { transform: translateX(-800px); }
+}
+.vel.v1 { animation: velA 0.5s linear infinite; }
+.vel.v2 { animation: velB 0.5s linear infinite; }
+.vel.v3 { animation: velC 0.5s linear infinite; }
+@keyframes velA { to { stroke-dashoffset: 180; } }
+@keyframes velB { to { stroke-dashoffset: 280; } }
+@keyframes velC { to { stroke-dashoffset: 150; } }
+.puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 0.7s ease-out infinite;
+}
+.puff.f2 { animation-delay: 0.23s; }
+.puff.f3 { animation-delay: 0.46s; }
+@keyframes puff {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0.8; }
+  100% { transform: translate(-36px, -8px) scale(1.6); opacity: 0; }
+}
+.zancada-a { animation: pasoA 0.36s steps(1, end) infinite; }
+.zancada-b { animation: pasoB 0.36s steps(1, end) infinite; }
+@keyframes pasoA { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pasoB { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Nodo 10: el sol de la tarde */
+.brillo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brillo 3s ease-in-out infinite alternate;
+}
+@keyframes brillo {
+  from { transform: scale(0.92); opacity: 0.25; }
+  to { transform: scale(1.08); opacity: 0.45; }
+}
+
+/* Nodo 11: destellos de alegría */
+.destello {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: destello 1.25s ease-in-out infinite;
+}
+.destello.d2 { animation-delay: 0.42s; }
+.destello.d3 { animation-delay: 0.84s; }
+@keyframes destello {
+  0%, 100% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1); opacity: 1; }
+}
+.hearts-floating.h2 { animation-delay: 1.25s; }
+
+/* Nodo 12: caminan juntos, el sol baja y sale humo de la chimenea */
+.paso-a { animation: pasoA 0.5s steps(1, end) infinite; }
+.paso-b { animation: pasoB 0.5s steps(1, end) infinite; }
+.camina-bob { animation: caminaBob 0.25s ease-in-out infinite alternate; }
+.camina-bob.b2 { animation-delay: 0.12s; }
+@keyframes caminaBob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+.sol-baja { animation: solBaja 12s ease-in-out infinite alternate; }
+@keyframes solBaja {
+  from { transform: translateY(0); }
+  to { transform: translateY(22px); }
+}
+.humo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: humo 3s ease-out infinite both;
+}
+.humo.h2 { animation-delay: 1s; }
+.humo.h3 { animation-delay: 2s; }
+@keyframes humo {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate(10px, -36px) scale(1.6); opacity: 0; }
+}
+.ventana-luz { animation: ventanaLuz 2.5s ease-in-out infinite alternate; }
+@keyframes ventanaLuz {
+  from { fill: #ffd166; }
+  to { fill: #ffe8a3; }
+}
+
+/* Quien prefiere menos movimiento: se quietan los adornos */
+@media (prefers-reduced-motion: reduce) {
+  .nube, .fondo-pasa, .frente-pasa, .vel, .puff, .humo, .mariposa, .rayo,
+  .brillo, .destello, .polvo, .portada-toby, .sol-baja { animation: none !important; }
+  .vuelo, .hoja-cae { display: none; }
+  .huella-seq { animation: none; opacity: 1; }
+}
+
+/* En pantallas angostas la portada no entra en 16:9: el escenario crece mientras se ve */
+@media (max-width: 640px) {
+  .stage.con-portada { aspect-ratio: auto; }
+  .stage.con-portada .portada { position: relative; inset: auto; padding: 18px 12px; }
+  .portada-sub { display: block !important; font-size: 1.6rem !important; }
+  .portada-toby { display: block; width: 64px; height: 60px; }
+}
+
+/* Celular horizontal: encabezado compacto para dejar lugar a la escena */
+@media (max-height: 520px) and (orientation: landscape) {
+  body { padding: 8px; }
+  header, .notebook, .creditos { max-width: min(920px, calc((100vh - 70px) * 1.78)); }
+  header { padding: 6px 14px; margin-bottom: 8px; }
+  header::before { display: none; }
+  h1 { font-size: 1.6rem; }
+  .top-controls .sketch-btn { min-height: 36px; font-size: 1rem; padding: 3px 10px; }
+  .portada-toby, .portada-nota { display: none; }
+  .portada-hoja { padding: 8px 16px; }
+  .portada-hoja h2 { font-size: 2rem; margin-bottom: 2px; }
+  .portada-hoja p { font-size: 1rem; margin-bottom: 6px; }
+  .portada-sub { font-size: 1.4rem !important; }
+  .btn-grande { font-size: 1.1rem; padding: 4px 16px; min-height: 40px; }
+}
+
+/* ==========================================================
+   Nodos escritos en HTML: cada <section> se muestra con :target
+   ========================================================== */
+.nodo { display: none; scroll-margin-top: 160px; }
+.nodo:target { display: block; }
+.notebook:has(.nodo:target) .portada-seccion { display: none; }
+
+/* Títulos de los nodos (h2) y de las decisiones (h3) con el estilo de la libreta */
+.status-row h2 { font: inherit; margin: 0; color: inherit; }
+h3.options-title { font-weight: normal; margin: 0 0 8px; }
+
+/* Lupa de pistas: <details> nativo; al abrirse muestra la nota abajo de la escena */
+.pista summary::-webkit-details-marker { display: none; }
+.pista[open] summary { z-index: 12; }   /* la lupa queda arriba de la nota para poder cerrarla */
+.pista summary::marker { content: ""; }
+.pista p {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 11;
+  margin: 0;
+  background: #fff3b0;
+  border: 2px solid var(--charcoal);
+  border-radius: 6px 12px 5px 10px;
+  box-shadow: 4px 5px 0 var(--charcoal);
+  padding: 8px 14px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  animation: notaIn 0.25s ease-out;
+}
+.pista p b { color: var(--accent-red); }
+@keyframes notaIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ventanas del mapa y de las pistas: atributo popover del HTML */
+.modal-sheet[popover] { margin: auto; color: var(--charcoal); }
+.modal-sheet[popover]::backdrop { background: rgba(18, 15, 14, 0.85); }
+.map-grid { list-style: none; padding: 0; }
+
+/* Sin JavaScript la historia se recorre igual; solo se ocultan los controles de sonido */
+html:not(.js) .video-bar,
+html:not(.js) .solo-js { display: none; }
